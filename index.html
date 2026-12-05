@@ -513,6 +513,14 @@
                   <li>Critical Thinking</li>
                   <li>Python Basics</li>
                   <li>Financial Markets — Certified by Coursera from Yale University</li>
+                  <li>Microsoft Excel, Word, PowerPoint</li>
+                  <li>SQL &amp; Query Languages</li>
+                  <li>Data Analysis | Data Cleansing | Statistical Analysis</li>
+                  <li>Data Visualization &amp; Dashboards (Tableau, Google Sheets)</li>
+                  <li>Data Handling &amp; Reporting | Data Storytelling</li>
+                  <li>Commercial Awareness | Client Communication</li>
+                  <li>Social Media Content Creation &amp; Marketing</li>
+                  <li>Problem Solving</li>
                 </ul>
                 <div>
                   <h4 class="qual-pill"><span>Work Experience</span></h4>
@@ -527,10 +535,19 @@
                 <div class="job">
                   <div class="role">ASDA</div>
                   <div>Service Colleague</div>
+                  <ul>
+                    <li>Operated in a high-volume retail environment, handling transactions accurately and efficiently.</li>
+                    <li>Delivered customer-focused service while maintaining store presentation and efficiency.</li>
+                  </ul>
                 </div>
                 <div class="job">
                   <div class="role">Enablerz - AI Startup</div>
                   <div>Marketing and Sales Assistant</div>
+                  <ul>
+                    <li>Supported digital marketing campaigns and client outreach, contributing to business development activities.</li>
+                    <li>Organised and maintained client datasets, supporting reporting and decision-making.</li>
+                    <li>Coordinated communication and meeting scheduling with prospective clients.</li>
+                  </ul>
                 </div>
                 <div class="job">
                   <div class="role">Hi-Tech Engineering Works</div>
@@ -558,11 +575,11 @@
             </div>
             <div class="card-body">
               <div><span class="contact-label"><span>Email</span></span> - <a href="mailto:joshuadsouza069@gmail.com">joshuadsouza069@gmail.com</a></div>
-              <div><span class="contact-label"><span>Email</span></span> - <a href="mailto:charmingdeath690931@gmail.com">charmingdeath690931@gmail.com</a></div>
+              <div><span class="contact-label"><span>Email</span></span> - <a href="mailto:joshuads0699@gmail.com">joshuads0699@gmail.com</a></div>
               <div><span class="contact-label"><span>Ph no</span></span> - +44 7918689804</div>
               <div><span class="contact-label"><span>Ph no</span></span> - +91 8169117711</div>
               <div><span class="contact-label"><span>Instagram</span></span> - <a href="https://www.instagram.com/_josh_d24/" target="_blank" rel="noopener noreferrer">@_josh_d24</a></div>
-              <div><span class="contact-label"><span>LinkedIn</span></span> - <a href="https://www.linkedin.com/in/joshua-dsouza-ab8665332/" target="_blank" rel="noopener noreferrer">joshua-dsouza-ab8665332</a></div>
+              <div><span class="contact-label"><span>LinkedIn</span></span> - <a href="https://www.linkedin.com/in/joshua-d-souza-897a4a398/" target="_blank" rel="noopener noreferrer" aria-label="Open Joshua D'Souza's LinkedIn profile in a new tab">linkedin.com/in/joshua-d-souza-897a4a398</a></div>
               <div><span class="contact-label"><span>Address</span></span> - CB5 8AY, Yugo Anglia Student Housing, New market Road</div>
             </div>
           </div>
@@ -721,6 +738,8 @@
 
       const panel = document.getElementById("panel");
       panel.addEventListener("click", (event) => {
+        // Let links (LinkedIn, email, Instagram) open normally without collapsing the card
+        if (event.target.closest("a")) return;
         const card = event.target.closest(".card");
         if (!card) return;
         if (panel.classList.contains("expanded") && card.classList.contains("active")) {
@@ -735,6 +754,8 @@
 
       panel.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
+        // Keyboard users can open links with Enter
+        if (event.target.closest("a")) return;
         event.preventDefault();
         const card = event.target.closest(".card");
         if (card) card.click();
