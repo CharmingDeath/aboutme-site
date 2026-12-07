@@ -18,8 +18,11 @@
         padding: 0;
         width: 100%;
         height: 100%;
+        height: 100dvh;
         background: var(--bg);
         overflow: hidden;
+        -webkit-text-size-adjust: 100%;
+        -webkit-tap-highlight-color: transparent;
         font-family: "Avenir Next", "Trebuchet MS", sans-serif;
       }
       canvas {
@@ -44,20 +47,35 @@
         pointer-events: auto;
       }
       .card {
+        --r: 38px;
         position: relative;
-        height: 170px;
-        border-radius: 38px;
-        background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25));
-        border: 1px solid rgba(255, 255, 255, 0.78);
-        background-clip: padding-box;
-        box-shadow: 0 24px 40px rgba(20, 40, 90, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.6);
-        backdrop-filter: blur(24px) saturate(140%);
-        -webkit-backdrop-filter: blur(24px) saturate(140%);
+        /* three cards always fit the screen height, even on a phone held sideways */
+        height: clamp(64px, calc((100dvh - 120px) / 3), 170px);
+        border-radius: var(--r);
+        box-shadow: 0 24px 40px rgba(20, 40, 90, 0.18);
         cursor: pointer;
-        overflow: hidden;
+        outline: none;
         transition: transform 240ms ease, box-shadow 240ms ease, width 260ms ease, height 260ms ease;
       }
-      .card::before {
+      .card:focus-visible {
+        box-shadow: 0 24px 40px rgba(20, 40, 90, 0.18), 0 0 0 3px rgba(60, 120, 220, 0.55);
+      }
+      /* The glass layer. clip-path keeps the blur, fog and sheen inside the rounded
+         corners on every browser, including Safari on iPhone and iPad. */
+      .shell {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        clip-path: inset(0 round var(--r));
+        -webkit-clip-path: inset(0 round var(--r));
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.25));
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.78), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(24px) saturate(140%);
+        -webkit-backdrop-filter: blur(24px) saturate(140%);
+        transform: translateZ(0);
+      }
+      .shell::before {
         content: "";
         position: absolute;
         inset: 0;
@@ -85,11 +103,11 @@
           opacity: 0.78;
         }
       }
-      .card::after {
+      .shell::after {
         content: "";
         position: absolute;
         inset: 9px;
-        border-radius: 28px;
+        border-radius: calc(var(--r) - 10px);
         background: radial-gradient(circle at 28% 30%, rgba(255, 255, 255, 0.7), transparent 58%);
         opacity: 0.6;
         pointer-events: none;
@@ -159,6 +177,8 @@
         border-bottom: none;
       }
       .contact-label {
+        clip-path: inset(0 round 999px);
+        -webkit-clip-path: inset(0 round 999px);
         position: relative;
         display: inline-flex;
         align-items: center;
@@ -167,8 +187,6 @@
         background: #e7f3ff;
         border: none;
         box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 6px 14px rgba(20, 40, 90, 0.12);
-        backdrop-filter: blur(12px) saturate(160%);
-        -webkit-backdrop-filter: blur(12px) saturate(160%);
         overflow: hidden;
         margin-right: 6px;
       }
@@ -207,6 +225,8 @@
         text-transform: uppercase;
       }
       .qual-pill {
+        clip-path: inset(0 round 999px);
+        -webkit-clip-path: inset(0 round 999px);
         position: relative;
         display: inline-flex;
         align-items: center;
@@ -215,8 +235,6 @@
         background: #e7f3ff;
         border: none;
         box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 6px 14px rgba(20, 40, 90, 0.12);
-        backdrop-filter: blur(12px) saturate(160%);
-        -webkit-backdrop-filter: blur(12px) saturate(160%);
         overflow: hidden;
       }
       .qual-pill::before {
@@ -325,14 +343,6 @@
         letter-spacing: 0.015em;
         line-height: 1.5;
       }
-      .panel.expanded .card.active[data-card="one"] {
-        width: min(60vw, 760px);
-        height: min(70vh, 620px);
-      }
-      .panel.expanded .card.active[data-card="one"] .card-body {
-        max-height: 100%;
-        overflow-y: auto;
-      }
       .card-body {
         opacity: 0;
         transform: translateY(8px);
@@ -349,25 +359,28 @@
         gap: 12px;
         line-height: 1.45;
         overflow-wrap: anywhere;
-      }
-      .panel.expanded .card.active .pill {
-        opacity: 0;
-        transform: translateY(-10px);
-        pointer-events: none;
+        cursor: auto;
       }
       .panel.expanded .card.active .card-body {
         display: grid;
+        align-content: start;
         opacity: 1;
         transform: translateY(0);
+        flex: 1 1 auto;
+        min-height: 0;
         max-height: 100%;
         overflow-y: auto;
         overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
       }
       .panel.expanded .card.active .pill {
         position: absolute;
         top: 90px;
         left: 50%;
+        opacity: 0;
         transform: translateX(-50%);
+        pointer-events: none;
       }
       .panel.expanded .card.active .card-content {
         justify-content: flex-start;
@@ -379,6 +392,64 @@
         transform: translate(-50%, -50%);
       }
 
+      /* Under maintenance message */
+      .maintenance {
+        display: grid;
+        justify-items: center;
+        align-content: center;
+        gap: 14px;
+        min-height: 160px;
+        text-align: center;
+      }
+      .maintenance p {
+        margin: 0;
+        max-width: 28ch;
+      }
+
+      /* Close button, shown only on the open card */
+      .close {
+        position: absolute;
+        top: 14px;
+        right: 14px;
+        z-index: 5;
+        width: 40px;
+        height: 40px;
+        border: none;
+        border-radius: 999px;
+        display: none;
+        place-items: center;
+        background: rgba(231, 243, 255, 0.85);
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.8), 0 6px 14px rgba(20, 40, 90, 0.15);
+        color: #0b2a5b;
+        font: 700 22px/1 "Avenir Next", "Trebuchet MS", sans-serif;
+        cursor: pointer;
+        -webkit-appearance: none;
+        appearance: none;
+      }
+      .close:focus-visible {
+        outline: 3px solid rgba(60, 120, 220, 0.55);
+        outline-offset: 2px;
+      }
+      .panel.expanded .card.active .close {
+        display: grid;
+      }
+      .panel.expanded .card.active .card-body {
+        padding-top: 22px;
+        padding-right: 60px;
+        padding-bottom: 32px;
+      }
+      /* keep scrolling text clear of the rounded corners and fade it softly at the edges */
+      .panel.expanded .card.active .card-content {
+        padding: 6px 0 14px;
+        box-sizing: border-box;
+      }
+      .panel.expanded .card.active .card-body {
+        -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 30px), transparent 100%);
+        mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 30px), transparent 100%);
+      }
+      .panel.expanded .card.active .card-body:has(.maintenance) {
+        align-content: center;
+      }
 
       .panel.expanded .card.active .fog::before,
       .panel.expanded .card.active .fog::after {
@@ -396,10 +467,12 @@
           transform: translate3d(-6%, -3%, 0) scale(1);
         }
       }
-      .card:hover,
-      .card:focus-visible {
-        transform: scale(1.04);
-        box-shadow: 0 24px 42px rgba(20, 40, 90, 0.28);
+      /* Hover grow only on devices with a mouse, so it never sticks after a tap */
+      @media (hover: hover) and (pointer: fine) {
+        .card:hover {
+          transform: scale(1.04);
+          box-shadow: 0 24px 42px rgba(20, 40, 90, 0.28);
+        }
       }
       .panel.expanded .card {
         opacity: 0;
@@ -408,38 +481,98 @@
       }
       .panel.expanded .card.active {
         opacity: 1;
-        transform: translateX(0) scale(1);
         pointer-events: auto;
       }
-      .panel.expanded {
-        width: min(38vw, 480px);
-        height: 100%;
-        transform: translateY(-50%);
-      }
-      .panel.expanded .card.active {
-        position: absolute;
-        top: 50%;
-        left: 0;
-        transform: translateY(-50%) scale(1);
-        height: min(86vh, 640px);
-        width: 100%;
-      }
-      @media (max-width: 720px) {
-        .panel {
-          width: min(90vw, 380px);
-          left: 50%;
-          transform: translate(-50%, -50%);
-        }
+
+      /* ---------- Laptops, desktops and large monitors (1024px and wider) ---------- */
+      @media (min-width: 1024px) {
         .panel.expanded {
-          width: min(92vw, 420px);
+          width: min(38vw, 480px);
+          height: 100%;
+          transform: translateY(-50%);
+        }
+        .panel.expanded .card.active,
+        .panel.expanded .card.active:hover {
+          position: absolute;
+          top: 50%;
+          left: 0;
+          transform: translateY(-50%) scale(1);
+          height: min(86vh, 640px);
+          width: 100%;
+        }
+      }
+      /* Very large monitors: scale the cards up a little so they don't look tiny */
+      @media (min-width: 2000px) and (min-height: 1200px) {
+        .panel {
+          left: 48px;
+          width: 340px;
         }
         .card {
-          height: 140px;
-          border-radius: 30px;
+          height: 200px;
+          --r: 44px;
         }
-        .card::after {
-          inset: 8px;
-          border-radius: 22px;
+        .pill-title {
+          font-size: 21px;
+        }
+        .panel.expanded {
+          width: min(30vw, 620px);
+        }
+        .panel.expanded .card.active {
+          height: min(80vh, 820px);
+        }
+        .card-body {
+          font-size: 17px;
+        }
+      }
+
+      /* ---------- Phones and tablets (narrower than 1024px) ---------- */
+      @media (max-width: 1023.98px) {
+        /* the open card sits in the middle of the screen */
+        .panel.expanded {
+          position: fixed;
+          inset: 0;
+          width: auto;
+          height: auto;
+          transform: none;
+          display: block;
+          padding: 0;
+        }
+        .panel.expanded .card {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          width: 0;
+          height: 0;
+        }
+        .panel.expanded .card.active {
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: min(calc(100vw - 32px), 600px);
+          height: min(calc(100vh - 48px), 720px);
+          height: min(calc(100dvh - 48px), 720px);
+        }
+      }
+      /* Tablets in portrait (721px to 1023px): cards stay on the left, a little wider */
+      @media (min-width: 721px) and (max-width: 1023.98px) {
+        .panel {
+          width: min(320px, 42vw);
+        }
+      }
+      /* Phones (720px and narrower): cards centred, slightly smaller corners */
+      @media (max-width: 720px) {
+        .panel {
+          width: min(calc(100vw - 40px), 380px);
+          left: 50%;
+          transform: translate(-50%, -50%);
+          gap: 18px;
+        }
+        .card {
+          --r: 30px;
+          height: clamp(64px, calc((100dvh - 110px) / 3), 140px);
+        }
+        .pill-title {
+          font-size: 16px;
         }
         .card-body {
           font-size: 14px;
@@ -455,14 +588,44 @@
           height: 96px;
           border-radius: 20px;
         }
-        .project-desc {
-          overflow-x: auto;
-          white-space: nowrap;
-          padding-bottom: 6px;
-          -webkit-overflow-scrolling: touch;
+      }
+      /* Very small phones (iPhone SE 1st gen and similar) */
+      @media (max-width: 340px) {
+        .pill-title {
+          font-size: 14px;
+          letter-spacing: 0.1em;
         }
-        .project-desc::-webkit-scrollbar {
-          display: none;
+        .card-body {
+          font-size: 13px;
+        }
+        .project-card {
+          grid-template-columns: 1fr;
+        }
+      }
+      /* Phones held sideways: short screen, so the cards get shorter */
+      @media (max-height: 500px) and (orientation: landscape) {
+        .panel {
+          gap: 12px;
+        }
+        .card {
+          --r: 24px;
+        }
+        .pill-title {
+          font-size: 14px;
+        }
+        .close {
+          top: 10px;
+          right: 10px;
+          width: 36px;
+          height: 36px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
         }
       }
     </style>
@@ -472,12 +635,20 @@
     <div class="ui">
       <div class="panel" id="panel">
         <div class="card" data-card="one" aria-label="Option one" tabindex="0">
+          <div class="shell">
           <div class="fog"></div>
           <div class="card-content">
             <div class="pill">
               <span class="pill-title">Projects</span>
             </div>
             <div class="card-body">
+              <div class="maintenance">
+                <span class="qual-pill"><span>Under maintenance</span></span>
+                <p>Projects are being updated. Please check back soon.</p>
+              </div>
+              <!-- Projects are hidden while under maintenance. To bring them back, delete the
+                   .maintenance block above and the <template> tags below. -->
+              <template id="projects-saved">
               <div class="projects">
                 <div class="project-card">
                   <a class="project-thumb" href="http://127.0.0.1:5500/index.html" target="_blank" rel="noopener noreferrer" aria-label="Open Rolefit project">
@@ -489,10 +660,13 @@
                   </div>
                 </div>
               </div>
+              </template>
             </div>
+          </div>
           </div>
         </div>
         <div class="card" data-card="two" aria-label="Option two" tabindex="0">
+          <div class="shell">
           <div class="fog"></div>
           <div class="card-content">
             <div class="pill">
@@ -566,8 +740,10 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
         <div class="card" data-card="three" aria-label="Option three" tabindex="0">
+          <div class="shell">
           <div class="fog"></div>
           <div class="card-content">
             <div class="pill">
@@ -582,6 +758,7 @@
               <div><span class="contact-label"><span>LinkedIn</span></span> - <a href="https://www.linkedin.com/in/joshua-d-souza-897a4a398/" target="_blank" rel="noopener noreferrer" aria-label="Open Joshua D'Souza's LinkedIn profile in a new tab">linkedin.com/in/joshua-d-souza-897a4a398</a></div>
               <div><span class="contact-label"><span>Address</span></span> - CB5 8AY, Yugo Anglia Student Housing, New market Road</div>
             </div>
+          </div>
           </div>
         </div>
       </div>
@@ -737,28 +914,79 @@
       }
 
       const panel = document.getElementById("panel");
-      panel.addEventListener("click", (event) => {
-        // Let links (LinkedIn, email, Instagram) open normally without collapsing the card
-        if (event.target.closest("a")) return;
-        const card = event.target.closest(".card");
-        if (!card) return;
-        if (panel.classList.contains("expanded") && card.classList.contains("active")) {
-          panel.classList.remove("expanded");
-          card.classList.remove("active");
-          return;
-        }
-        panel.querySelectorAll(".card").forEach((item) => item.classList.remove("active"));
+      const cards = [...panel.querySelectorAll(".card")];
+
+      // A close (x) button on every card, shown only when that card is open
+      cards.forEach((card) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "close";
+        btn.setAttribute("aria-label", "Close");
+        btn.textContent = "×";
+        card.appendChild(btn);
+      });
+
+      function openCard(card) {
+        cards.forEach((item) => {
+          item.classList.remove("active");
+        });
         card.classList.add("active");
         panel.classList.add("expanded");
+        const body = card.querySelector(".card-body");
+        if (body) body.scrollTop = 0;
+      }
+
+      function closeCards() {
+        const open = panel.querySelector(".card.active");
+        panel.classList.remove("expanded");
+        cards.forEach((item) => {
+          item.classList.remove("active");
+        });
+        if (open) open.focus({ preventScroll: true });
+      }
+
+      panel.addEventListener("click", (event) => {
+        // Links (LinkedIn, email, Instagram) open normally
+        if (event.target.closest("a")) return;
+        if (event.target.closest(".close")) {
+          event.stopPropagation();
+          closeCards();
+          return;
+        }
+        const card = event.target.closest(".card");
+        // Tap on the empty space around an open card closes it
+        if (!card) {
+          if (panel.classList.contains("expanded")) closeCards();
+          return;
+        }
+        if (card.classList.contains("active")) {
+          // Tapping inside the open card's text does nothing, so people can read and scroll
+          if (event.target.closest(".card-body")) return;
+          closeCards();
+          return;
+        }
+        openCard(card);
+      });
+
+      // Click anywhere outside the open card (e.g. the background on a laptop) closes it
+      document.addEventListener("click", (event) => {
+        if (!panel.classList.contains("expanded")) return;
+        if (panel.contains(event.target)) return;
+        closeCards();
       });
 
       panel.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
-        // Keyboard users can open links with Enter
-        if (event.target.closest("a")) return;
-        event.preventDefault();
+        // Keyboard users can open links and press the close button with Enter
+        if (event.target.closest("a, button")) return;
         const card = event.target.closest(".card");
-        if (card) card.click();
+        if (!card || card.classList.contains("active")) return;
+        event.preventDefault();
+        openCard(card);
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && panel.classList.contains("expanded")) closeCards();
       });
 
       window.addEventListener("resize", resize);
