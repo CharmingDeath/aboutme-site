@@ -546,10 +546,12 @@
           width: 0;
           height: 0;
         }
+        /* centred with auto margins, not translate(-50%), so it lands on whole pixels
+           (a half-pixel position makes the card snap when its animation ends) */
         .panel.expanded .card.active {
-          top: 50%;
-          left: 50%;
-          transform: translate(-50%, -50%);
+          inset: 0;
+          margin: auto;
+          transform: none;
           width: min(calc(100vw - 32px), 600px);
           height: min(calc(100vh - 48px), 720px);
           height: min(calc(100dvh - 48px), 720px);
@@ -626,12 +628,12 @@
          Cards only move and scale; fades happen on the glass layer inside them.
          (Fading a whole card would switch off its frosted blur while it animates.) */
       @keyframes cardIn {
-        from { transform: translate(-50%, -50%) scale(0.88); }
-        to { transform: translate(-50%, -50%) scale(1); }
+        from { transform: scale(0.88); }
+        to { transform: scale(1); }
       }
       @keyframes cardOut {
-        from { transform: translate(-50%, -50%) scale(1); }
-        to { transform: translate(-50%, -50%) scale(0.92); }
+        from { transform: scale(1); }
+        to { transform: scale(0.92); }
       }
       @keyframes cardBack {
         from { transform: scale(0.95); }
@@ -645,16 +647,18 @@
         from { opacity: 1; }
         to { opacity: 0; }
       }
+      /* fade only: a sliding text block snaps by a pixel when it stops, which shows as a glitch */
       @keyframes bodyIn {
-        from { opacity: 0; transform: translateY(10px); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; }
+        to { opacity: 1; }
       }
       .shell {
         transition: opacity 220ms ease;
       }
-      /* the text inside an open card glides in just after the card */
+      /* the text inside an open card fades in just after the card */
       .panel.expanded .card.active .card-body {
-        animation: bodyIn 380ms var(--ios) 80ms both;
+        transform: none;
+        animation: bodyIn 320ms ease 60ms both;
       }
       /* the other cards fade away, then stop drawing their glass */
       .panel.expanded .card:not(.active) {
@@ -694,6 +698,15 @@
         }
         .panel.expanded.closing .card.active .card-body {
           animation: none;
+        }
+        /* phones: the glass already fades in, so the text needs no separate fade,
+           and the fog changes at once instead of finishing after the card has settled */
+        .panel.expanded .card.active .card-body {
+          animation: none;
+        }
+        .fog::before,
+        .fog::after {
+          transition: none;
         }
         /* after closing, the three cards settle back into place */
         .panel.returning .card {
