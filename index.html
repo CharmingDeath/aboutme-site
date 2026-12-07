@@ -287,63 +287,96 @@
       .qualifications .role {
         font-weight: 700;
       }
+      /* Projects: each project is a preview picture, a title, one short line and a "Visit" button */
       .projects {
         display: grid;
-        gap: 18px;
+        gap: 24px;
       }
       .project-card {
         display: grid;
-        grid-template-columns: 140px 1fr;
-        gap: 16px;
-        align-items: center;
+        gap: 12px;
+        justify-items: start;
       }
       .project-thumb {
         position: relative;
         display: block;
-        width: 140px;
-        height: 140px;
-        border-radius: 24px;
+        width: 100%;
+        aspect-ratio: 16 / 10;
+        border-radius: 20px;
         overflow: hidden;
-        background: transparent;
+        background: #ffffff;
         border: 1px solid rgba(255, 255, 255, 0.8);
-        box-shadow: 0 10px 20px rgba(20, 40, 90, 0.15);
-        backdrop-filter: blur(14px) saturate(140%);
-        -webkit-backdrop-filter: blur(14px) saturate(140%);
-        transition: transform 240ms ease, box-shadow 240ms ease;
-      }
-      .project-thumb::before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background:
-          radial-gradient(circle at 20% 20%, rgba(255, 255, 255, 0.35), transparent 55%),
-          linear-gradient(135deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.05) 45%);
-        opacity: 0.6;
-        pointer-events: none;
+        box-shadow: 0 10px 22px rgba(20, 40, 90, 0.16);
+        transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 420ms cubic-bezier(0.32, 0.72, 0, 1);
       }
       .project-thumb img {
         width: 100%;
         height: 100%;
         object-fit: cover;
+        object-position: top center;
         display: block;
-      }
-      .project-thumb:hover,
-      .project-thumb:focus-visible {
-        transform: scale(1.06);
-        box-shadow: 0 16px 28px rgba(20, 40, 90, 0.22);
       }
       .project-title {
         font-weight: 700;
         letter-spacing: 0.08em;
         text-transform: uppercase;
-        margin: 0 0 6px 0;
+        margin: 4px 0 0;
       }
       .project-desc {
         margin: 0;
         font-weight: 600;
         letter-spacing: 0.015em;
         line-height: 1.5;
+      }
+      /* the button that opens the project's website */
+      .card-body a.project-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 10px 18px 10px 20px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #2f7dff, #1d4fd8);
+        color: #ffffff;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 10px 22px rgba(29, 79, 216, 0.3);
+        transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1), box-shadow 420ms cubic-bezier(0.32, 0.72, 0, 1);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .project-link svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+        transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
+      }
+      .project-thumb:focus-visible,
+      .card-body a.project-link:focus-visible {
+        outline: 3px solid rgba(60, 120, 220, 0.55);
+        outline-offset: 3px;
+      }
+      /* lift on hover only where there's a mouse, so it never sticks after a tap */
+      @media (hover: hover) and (pointer: fine) {
+        .project-thumb:hover {
+          transform: scale(1.02);
+          box-shadow: 0 16px 30px rgba(20, 40, 90, 0.22);
+        }
+        .card-body a.project-link:hover {
+          transform: translateY(-1px);
+          box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35), 0 14px 28px rgba(29, 79, 216, 0.38);
+        }
+        .card-body a.project-link:hover svg {
+          transform: translate(2px, -2px);
+        }
+      }
+      /* a quick press-in on touch screens */
+      .project-thumb:active,
+      .card-body a.project-link:active {
+        transform: scale(0.97);
+        transition-duration: 120ms;
       }
       .card-body {
         opacity: 0;
@@ -583,15 +616,6 @@
           letter-spacing: 0.015em;
           padding: 16px;
         }
-        .project-card {
-          grid-template-columns: 96px 1fr;
-          gap: 12px;
-        }
-        .project-thumb {
-          width: 96px;
-          height: 96px;
-          border-radius: 20px;
-        }
       }
       /* Very small phones (iPhone SE 1st gen and similar) */
       @media (max-width: 340px) {
@@ -602,14 +626,15 @@
         .card-body {
           font-size: 13px;
         }
-        .project-card {
-          grid-template-columns: 1fr;
-        }
       }
       /* Phones held sideways: short screen, so the cards get shorter */
       @media (max-height: 500px) and (orientation: landscape) {
         .panel {
           gap: 12px;
+        }
+        /* keep the project preview small so its button fits on the short screen */
+        .project-thumb {
+          max-width: 240px;
         }
         .card {
           --r: 24px;
@@ -766,25 +791,19 @@
               <span class="pill-title">Projects</span>
             </div>
             <div class="card-body">
-              <div class="maintenance">
-                <span class="qual-pill"><span>Under maintenance</span></span>
-                <p>Projects are being updated. Please check back soon.</p>
-              </div>
-              <!-- Projects are hidden while under maintenance. To bring them back, delete the
-                   .maintenance block above and the <template> tags below. -->
-              <template id="projects-saved">
               <div class="projects">
                 <div class="project-card">
-                  <a class="project-thumb" href="https://charmingdeath.github.io/Rolefit-Website/" target="_blank" rel="noopener noreferrer" aria-label="Open the RoleFit website">
-                    <img src="rolefit-thumb.png" alt="RoleFit logo" />
+                  <a class="project-thumb" href="https://charmingdeath.github.io/Rolefit-Website/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                    <img src="rolefit-preview.jpg" alt="" width="1120" height="700" decoding="async" />
                   </a>
-                  <div>
-                    <div class="project-title"><span class="qual-pill"><span>RoleFit Website</span></span></div>
-                    <p class="project-desc">A live website for RoleFit, my CV service for students and early-career job seekers: ATS-optimised CVs, cover letters and LinkedIn rewrites, with an animated intro, a £/₹/$ price switch and ordering by email or WhatsApp with Stripe payments.</p>
-                  </div>
+                  <div class="project-title"><span class="qual-pill"><span>RoleFit</span></span></div>
+                  <p class="project-desc">A CV service that helps students beat ATS filters and land interviews.</p>
+                  <a class="project-link" href="https://charmingdeath.github.io/Rolefit-Website/" target="_blank" rel="noopener noreferrer">
+                    Visit RoleFit
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  </a>
                 </div>
               </div>
-              </template>
             </div>
           </div>
           </div>
