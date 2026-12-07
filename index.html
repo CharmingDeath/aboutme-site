@@ -12,6 +12,8 @@
         --glass: rgba(255, 255, 255, 0.45);
         --glass-border: rgba(180, 210, 255, 0.55);
         --glass-shadow: rgba(20, 40, 90, 0.18);
+        /* the easing curve iOS uses for opening apps and sheets */
+        --ios: cubic-bezier(0.32, 0.72, 0, 1);
       }
       html, body {
         margin: 0;
@@ -55,7 +57,9 @@
         box-shadow: 0 24px 40px rgba(20, 40, 90, 0.18);
         cursor: pointer;
         outline: none;
-        transition: transform 240ms ease, box-shadow 240ms ease, width 260ms ease, height 260ms ease;
+        touch-action: manipulation;
+        transition: transform 420ms var(--ios), opacity 300ms var(--ios), box-shadow 240ms ease,
+          width 420ms var(--ios), height 420ms var(--ios), visibility 0s;
       }
       .card:focus-visible {
         box-shadow: 0 24px 40px rgba(20, 40, 90, 0.18), 0 0 0 3px rgba(60, 120, 220, 0.55);
@@ -132,8 +136,8 @@
           radial-gradient(circle at 82% 72%, rgba(90, 100, 110, 0.32), transparent 58%),
           radial-gradient(circle at 28% 78%, rgba(140, 150, 160, 0.25), transparent 62%);
         opacity: 0.22;
-        filter: blur(10px);
         animation: fogDrift 18s linear infinite;
+        will-change: transform;
         transform: translate3d(0, 0, 0);
         transition: opacity 300ms ease, transform 500ms ease;
       }
@@ -199,7 +203,6 @@
           radial-gradient(circle at 70% 60%, rgba(60, 120, 220, 0.5), transparent 62%),
           radial-gradient(circle at 50% 20%, rgba(140, 190, 255, 0.5), transparent 55%);
         opacity: 0.8;
-        filter: blur(10px);
         animation: labelMist 22s ease-in-out infinite;
       }
       .contact-label span {
@@ -246,7 +249,6 @@
           radial-gradient(circle at 70% 60%, rgba(60, 120, 220, 0.5), transparent 62%),
           radial-gradient(circle at 50% 20%, rgba(140, 190, 255, 0.5), transparent 55%);
         opacity: 0.8;
-        filter: blur(10px);
         animation: qualMist 22s ease-in-out infinite;
       }
       .qual-pill span {
@@ -620,6 +622,115 @@
           height: 36px;
         }
       }
+      /* ---------- Motion ----------
+         Cards only move and scale; fades happen on the glass layer inside them.
+         (Fading a whole card would switch off its frosted blur while it animates.) */
+      @keyframes cardIn {
+        from { transform: translate(-50%, -50%) scale(0.88); }
+        to { transform: translate(-50%, -50%) scale(1); }
+      }
+      @keyframes cardOut {
+        from { transform: translate(-50%, -50%) scale(1); }
+        to { transform: translate(-50%, -50%) scale(0.92); }
+      }
+      @keyframes cardBack {
+        from { transform: scale(0.95); }
+        to { transform: scale(1); }
+      }
+      @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+      }
+      @keyframes fadeOut {
+        from { opacity: 1; }
+        to { opacity: 0; }
+      }
+      @keyframes bodyIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+      .shell {
+        transition: opacity 220ms ease;
+      }
+      /* the text inside an open card glides in just after the card */
+      .panel.expanded .card.active .card-body {
+        animation: bodyIn 380ms var(--ios) 80ms both;
+      }
+      /* the other cards fade away, then stop drawing their glass */
+      .panel.expanded .card:not(.active) {
+        opacity: 1;
+        visibility: hidden;
+        box-shadow: 0 0 0 rgba(20, 40, 90, 0);
+        transition: transform 300ms var(--ios), box-shadow 200ms ease, visibility 0s linear 300ms;
+      }
+      .panel.expanded .card:not(.active) .shell {
+        opacity: 0;
+      }
+      @media (max-width: 1023.98px) {
+        .card {
+          transition: transform 420ms var(--ios), box-shadow 240ms ease, visibility 0s;
+        }
+        .panel.expanded .card:not(.active) {
+          transform: scale(0.94);
+          transition: box-shadow 120ms ease, visibility 0s linear 120ms;
+        }
+        .panel.expanded .card.active {
+          animation: cardIn 480ms var(--ios) both;
+          will-change: transform;
+        }
+        .panel.expanded .card.active .shell,
+        .panel.expanded .card.active .close {
+          animation: fadeIn 240ms ease both;
+        }
+        .panel.expanded.closing .card.active {
+          animation: cardOut 220ms cubic-bezier(0.4, 0, 1, 1) both;
+        }
+        .panel.expanded.closing .card.active .shell,
+        .panel.expanded.closing .card.active .close {
+          animation: fadeOut 200ms ease both;
+        }
+        .panel.expanded.closing .card.active {
+          box-shadow: 0 0 0 rgba(20, 40, 90, 0);
+        }
+        .panel.expanded.closing .card.active .card-body {
+          animation: none;
+        }
+        /* after closing, the three cards settle back into place */
+        .panel.returning .card {
+          animation: cardBack 380ms var(--ios) both;
+        }
+        .panel.returning .card .shell {
+          animation: fadeIn 260ms ease both;
+        }
+        /* a light press effect when a card is tapped */
+        .panel:not(.expanded) .card:active {
+          transform: scale(0.97);
+          transition: transform 120ms ease;
+        }
+        .panel:not(.expanded) .card {
+          will-change: transform;
+        }
+      }
+      /* Touch screens: same look, lighter work for the phone's graphics chip */
+      @media (hover: none), (pointer: coarse) {
+        .shell {
+          backdrop-filter: blur(16px) saturate(140%);
+          -webkit-backdrop-filter: blur(16px) saturate(140%);
+        }
+        .shell::before {
+          mix-blend-mode: normal;
+          opacity: 0.5;
+          animation: none;
+        }
+        /* the fog keeps its look but holds still: its slow drift is barely visible and costly on phones */
+        .fog::before,
+        .fog::after,
+        .contact-label::before,
+        .qual-pill::before {
+          animation: none;
+          will-change: auto;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -768,14 +879,41 @@
       const canvas = document.getElementById("neuron");
       const ctx = canvas.getContext("2d");
 
+      // Phones and tablets: touch screens get a lighter glow and a lower frame rate while a card is open
+      const coarse = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+      const rootStyle = getComputedStyle(document.documentElement);
+      const LINE = rootStyle.getPropertyValue("--line").trim();
+      const GLOW = rootStyle.getPropertyValue("--glow").trim();
+      const base = document.createElement("canvas");
+      const baseCtx = base.getContext("2d");
+      let dpr = 1;
+      let size = { w: 0, h: 0 };
+
       function resize() {
-        const dpr = window.devicePixelRatio || 1;
-        canvas.width = Math.floor(window.innerWidth * dpr);
-        canvas.height = Math.floor(window.innerHeight * dpr);
-        canvas.style.width = window.innerWidth + "px";
-        canvas.style.height = window.innerHeight + "px";
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        canvas.style.width = w + "px";
+        canvas.style.height = h + "px";
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        buildNetwork();
+        // Only redraw the branches when the width changes. A phone's address bar showing or
+        // hiding changes the height a little, so the branches are just shifted to stay in the corner.
+        if (w !== size.w || !network.paths.length || Math.abs(h - size.h) > 160) {
+          buildNetwork();
+        } else if (h !== size.h) {
+          const dy = h - size.h;
+          network.paths.forEach((path) => path.forEach((pt) => (pt.y += dy)));
+        }
+        size = { w, h };
+        renderBase();
+      }
+
+      let resizeTimer = 0;
+      function queueResize() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(resize, 120);
       }
 
       const network = {
@@ -844,29 +982,34 @@
         network.totalLength = network.paths.reduce((sum, path) => sum + path.length, 0);
       }
 
-      function drawBase() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--line").trim();
-        ctx.shadowBlur = 0;
+      // The dark branches never move, so they are drawn once onto a hidden canvas and copied each frame
+      function renderBase() {
+        base.width = canvas.width;
+        base.height = canvas.height;
+        baseCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        baseCtx.lineWidth = 2;
+        baseCtx.strokeStyle = LINE;
+        baseCtx.lineJoin = "round";
         network.paths.forEach((path) => {
-          ctx.beginPath();
+          baseCtx.beginPath();
           path.forEach((pt, idx) => {
-            if (idx === 0) ctx.moveTo(pt.x, pt.y);
-            else ctx.lineTo(pt.x, pt.y);
+            if (idx === 0) baseCtx.moveTo(pt.x, pt.y);
+            else baseCtx.lineTo(pt.x, pt.y);
           });
-          ctx.stroke();
+          baseCtx.stroke();
         });
       }
 
+      function drawBase() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(base, 0, 0);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
       function drawGlow(progress) {
-        const glowColor = getComputedStyle(document.documentElement).getPropertyValue("--glow").trim();
-        ctx.lineWidth = 3.5;
-        ctx.strokeStyle = glowColor;
-        ctx.shadowColor = glowColor;
-        ctx.shadowBlur = 22;
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
+        // one path holding every moving "pulse" this frame
+        const pulse = new Path2D();
         network.paths.forEach((path, i) => {
           const speed = 0.65 + (i % 4) * 0.1;
           const offset = (progress * speed + i * 0.12) % 1;
@@ -875,42 +1018,67 @@
           const head = Math.floor(headFloat);
           const tailFloat = Math.max(0, headFloat - 42);
           const tail = Math.floor(tailFloat);
-          ctx.beginPath();
           for (let j = tail; j <= head; j++) {
             const pt = path[j];
             if (!pt) continue;
             if (j === tail && path[j + 1]) {
               const t = tailFloat - tail;
-              const nx = pt.x + (path[j + 1].x - pt.x) * t;
-              const ny = pt.y + (path[j + 1].y - pt.y) * t;
-              ctx.moveTo(nx, ny);
+              pulse.moveTo(pt.x + (path[j + 1].x - pt.x) * t, pt.y + (path[j + 1].y - pt.y) * t);
               continue;
             }
             if (j === head && path[j + 1]) {
               const t = headFloat - head;
-              const nx = pt.x + (path[j + 1].x - pt.x) * t;
-              const ny = pt.y + (path[j + 1].y - pt.y) * t;
-              ctx.lineTo(nx, ny);
+              pulse.lineTo(pt.x + (path[j + 1].x - pt.x) * t, pt.y + (path[j + 1].y - pt.y) * t);
               break;
             }
-            ctx.lineTo(pt.x, pt.y);
+            pulse.lineTo(pt.x, pt.y);
           }
-          ctx.stroke();
         });
+        ctx.strokeStyle = GLOW;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (coarse) {
+          // touch screens: soft wide strokes under a thin one look like the blur glow, far cheaper
+          const a = ctx.globalAlpha;
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 12;
+          ctx.globalAlpha = a * 0.16;
+          ctx.stroke(pulse);
+          ctx.lineWidth = 6.5;
+          ctx.globalAlpha = a * 0.32;
+          ctx.stroke(pulse);
+          ctx.lineWidth = 3.5;
+          ctx.globalAlpha = a;
+          ctx.stroke(pulse);
+        } else {
+          ctx.lineWidth = 3.5;
+          ctx.shadowColor = GLOW;
+          ctx.shadowBlur = 22;
+          ctx.stroke(pulse);
+          ctx.shadowBlur = 0;
+        }
       }
 
       let last = 0;
       let time = 0;
+      let holdUntil = 0; // touch screens: skip background frames while a card opens or closes
+      let lastDraw = 0;
       function animate(timestamp) {
-        const delta = timestamp - last;
+        requestAnimationFrame(animate);
+        const delta = Math.min(timestamp - last, 50);
         last = timestamp;
         time += delta * 0.00035;
+        if (coarse) {
+          if (timestamp < holdUntil) return;
+          // while a card is open the background is mostly hidden: 30 frames a second is plenty
+          if (panel.classList.contains("expanded") && timestamp - lastDraw < 32) return;
+        }
+        lastDraw = timestamp;
         drawBase();
         drawGlow(time);
         ctx.globalAlpha = 0.35;
         drawGlow(time + 0.08);
         ctx.globalAlpha = 1;
-        requestAnimationFrame(animate);
       }
 
       const panel = document.getElementById("panel");
@@ -926,23 +1094,49 @@
         card.appendChild(btn);
       });
 
+      const smallScreen = window.matchMedia("(max-width: 1023.98px)");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+      let closing = false;
+      let closeTimer = 0;
+
       function openCard(card) {
+        if (closing) finishClose();
         cards.forEach((item) => {
           item.classList.remove("active");
         });
-        card.classList.add("active");
-        panel.classList.add("expanded");
         const body = card.querySelector(".card-body");
         if (body) body.scrollTop = 0;
+        holdUntil = performance.now() + 480;
+        card.classList.add("active");
+        panel.classList.add("expanded");
+      }
+
+      function finishClose() {
+        clearTimeout(closeTimer);
+        const open = panel.querySelector(".card.active");
+        panel.classList.remove("expanded", "closing");
+        cards.forEach((item) => {
+          item.classList.remove("active");
+        });
+        closing = false;
+        if (smallScreen.matches && !reduceMotion.matches) {
+          panel.classList.add("returning");
+          setTimeout(() => panel.classList.remove("returning"), 360);
+        }
+        if (open) open.focus({ preventScroll: true });
       }
 
       function closeCards() {
-        const open = panel.querySelector(".card.active");
-        panel.classList.remove("expanded");
-        cards.forEach((item) => {
-          item.classList.remove("active");
-        });
-        if (open) open.focus({ preventScroll: true });
+        if (closing || !panel.classList.contains("expanded")) return;
+        // phones and tablets: the card shrinks away first, like closing an app on iPhone
+        if (smallScreen.matches && !reduceMotion.matches) {
+          closing = true;
+          holdUntil = performance.now() + 260;
+          panel.classList.add("closing");
+          closeTimer = setTimeout(finishClose, 230);
+        } else {
+          finishClose();
+        }
       }
 
       panel.addEventListener("click", (event) => {
@@ -989,7 +1183,10 @@
         if (event.key === "Escape" && panel.classList.contains("expanded")) closeCards();
       });
 
-      window.addEventListener("resize", resize);
+      // lets Safari on iPhone show the press effect when a card is tapped
+      document.addEventListener("touchstart", () => {}, { passive: true });
+      window.addEventListener("resize", queueResize);
+      window.addEventListener("orientationchange", queueResize);
       resize();
       requestAnimationFrame(animate);
     </script>
