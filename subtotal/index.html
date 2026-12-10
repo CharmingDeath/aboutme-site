@@ -383,7 +383,7 @@ body.pushed{overflow:hidden}
     <h1>Create account</h1>
     <p class="lede m-only">Every subscription. One clear total.</p>
     <p class="lede d-only">Private to you. Free.</p>
-    <div class="banner" id="setupNote" hidden>Preview mode: accounts connect once the Supabase keys are added.</div>
+    <div class="banner" id="setupNote" hidden>Your account and subscriptions are saved privately on this device.</div>
     <div class="card fields">
       <div class="f"><input id="suName" placeholder="Name" autocomplete="name" maxlength="60" aria-label="Name"></div>
       <div class="f"><input id="suEmail" type="email" placeholder="Email" autocomplete="email" aria-label="Email" required></div>
@@ -394,7 +394,6 @@ body.pushed{overflow:hidden}
     <p class="err" id="suErr" role="alert"></p>
     <button class="btn" id="suBtn" type="submit">Create account</button>
     <p class="center"><button type="button" class="link" data-go="vLogin">Have an account? <b>Log in</b></button></p>
-    <p class="center"><button type="button" class="link" id="demoBtn" hidden><b>Preview with sample data</b></button></p>
   </form>
 
   <form class="pane" id="vLogin" hidden novalidate>
@@ -550,18 +549,11 @@ const CURRENCIES=['GBP','USD','EUR','CAD','AUD','NZD','INR','JPY','CHF','SEK','N
 // Approximate units per 1 USD, for totals across currencies. Edit as rates move.
 const RATES={USD:1,GBP:.79,EUR:.93,CAD:1.38,AUD:1.53,NZD:1.68,INR:84,JPY:152,CHF:.88,SEK:10.7,NOK:10.9,DKK:6.95,PLN:4.05,AED:3.67,SAR:3.75,TRY:34.5,BRL:5.7,MXN:20,ZAR:18,SGD:1.34,HKD:7.78,KRW:1390,CNY:7.25};
 const COLORS=['#9dbfe3','#f2b3b3','#b4dcc0','#f3d49f','#cdbdea','#a9dcd9','#f5c2dd','#c3d0f5','#e3dca4','#d9d2c5','#cfcfcf','#3a3a3a'];
-// Sample data: every subscription has its own next payment date (days from today).
-const SAMPLE=()=>[
- {id:'d1',name:'Streaming service',price:10.99,currency:'GBP',cycle:'month',cat:'Entertainment',color:'#f2b3b3',due:iso(addDays(today(),3))},
- {id:'d2',name:'Music',price:11.99,currency:'GBP',cycle:'month',cat:'Music',color:'#cdbdea',due:iso(addDays(today(),12))},
- {id:'d3',name:'Cloud storage',price:2.99,currency:'GBP',cycle:'month',cat:'Cloud & storage',color:'#9dbfe3',due:iso(addDays(today(),1))},
- {id:'d4',name:'Office apps',price:59.99,currency:'GBP',cycle:'year',cat:'Productivity',color:'#b4dcc0',due:iso(addDays(today(),146))},
- {id:'d5',name:'Workout app',price:4.99,currency:'GBP',cycle:'month',cat:'Fitness',color:'#f3d49f',due:iso(addDays(today(),20))}];
 
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const configured=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(SUPABASE_URL)&&SUPABASE_ANON_KEY.length>20;
-let recovering=false,sb=null,user=null,profile={name:'',currency:'GBP'},items=[],demo=false,newId=null,shownMo=0,raf=0;
+let recovering=false,sb=null,user=null,profile={name:'',currency:'GBP'},items=[],local=!configured,newId=null,shownMo=0,raf=0;
 let sort=ls.get('subs.sort','price'),view=ls.get('subs.view','both'),catPer=ls.get('subs.catPer','mo'),catFilter='';
 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -635,28 +627,52 @@ const authStore={
 // subscription's next payment date (older rows with a real start date still work).
 const fromRow=r=>({id:r.id,name:r.name,price:+r.price,currency:safeCur(r.currency),cycle:r.cycle,cat:r.category,color:safeColor(r.color),due:r.start_date||''});
 const toRow=s=>({name:s.name,price:s.price,currency:s.currency,cycle:s.cycle,category:s.cat,color:s.color,start_date:s.due||null});
+/* ---------- device accounts: used until Supabase is connected ----------
+   Each account lives in this browser only: password stored as a salted PBKDF2 hash,
+   subscriptions kept under that account's own id, so accounts never see each other's data. */
+const LU='subs.local.users',LSESS='subs.local.session';
+const lUsers=()=>ls.get(LU,{});
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+const rid=()=>hex(crypto.getRandomValues(new Uint8Array(12)));
+async function pwHash(pass,salt){const enc=new TextEncoder();
+ const key=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveBits']);
+ return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},key,256))}
+const lSession={
+ get(){try{return localStorage.getItem(LSESS)??sessionStorage.getItem(LSESS)}catch(e){return null}},
+ set(email,rem){try{localStorage.removeItem(LSESS);sessionStorage.removeItem(LSESS);(rem?localStorage:sessionStorage).setItem(LSESS,email)}catch(e){}},
+ clear(){try{localStorage.removeItem(LSESS);sessionStorage.removeItem(LSESS)}catch(e){}}};
+const lItemsKey=()=>'subs.local.items.'+user.id;
+async function localSignUp(name,email,pass,cur){
+ const all=lUsers();if(all[email])throw new Error('An account with this email already exists here. Log in instead.');
+ const salt=rid(),u={id:rid(),name,currency:safeCur(cur),salt,hash:await pwHash(pass,salt),created:Date.now()};
+ all[email]=u;ls.set(LU,all);ls.set('subs.local.items.'+u.id,[]);return {email,id:u.id}}
+async function localSignIn(email,pass){
+ const u=lUsers()[email];
+ if(!u||await pwHash(pass,u.salt)!==u.hash)throw new Error('Email or password is incorrect.');
+ return {email,id:u.id}}
+
 const api={
  async load(){
-  if(demo){profile=ls.get('subs.demo.profile',{name:'You',currency:'GBP'});items=(ls.get('subs.demo.items',null)||SAMPLE()).map(x=>({...x,due:x.due??x.start??''}));return}
+  if(local){const u=lUsers()[user.email]||{};profile={name:u.name||'',currency:safeCur(u.currency)};items=ls.get(lItemsKey(),[]).map(x=>({...x,due:x.due??x.start??''}));return}
   const [p,s]=await Promise.all([sb.from('profiles').select('name,currency').eq('id',user.id).maybeSingle(),sb.from('subscriptions').select('*').order('created_at')]);
   if(p.error||s.error)throw p.error||s.error;
   profile={name:p.data?.name||'',currency:safeCur(p.data?.currency)};items=(s.data||[]).map(fromRow)},
  async save(s){
-  if(demo){ls.set('subs.demo.items',items);return s}
+  if(local){ls.set(lItemsKey(),items);return s}
   const q=String(s.id).startsWith('tmp')?sb.from('subscriptions').insert(toRow(s)).select().single():sb.from('subscriptions').update(toRow(s)).eq('id',s.id).select().single();
   const {data,error}=await q;if(error)throw error;return fromRow(data)},
- async remove(id){if(demo){ls.set('subs.demo.items',items);return}const {error}=await sb.from('subscriptions').delete().eq('id',id);if(error)throw error},
- async wipe(){if(demo){ls.set('subs.demo.items',[]);return}const {error}=await sb.from('subscriptions').delete().eq('user_id',user.id);if(error)throw error},
- async saveProfile(p){if(demo){ls.set('subs.demo.profile',p);return}const {error}=await sb.from('profiles').update({name:p.name,currency:p.currency}).eq('id',user.id);if(error)throw error}};
+ async remove(id){if(local){ls.set(lItemsKey(),items);return}const {error}=await sb.from('subscriptions').delete().eq('id',id);if(error)throw error},
+ async wipe(){if(local){ls.set(lItemsKey(),[]);return}const {error}=await sb.from('subscriptions').delete().eq('user_id',user.id);if(error)throw error},
+ async saveProfile(p){if(local){const all=lUsers();if(all[user.email]){all[user.email]={...all[user.email],name:p.name,currency:p.currency};ls.set(LU,all)}return}const {error}=await sb.from('profiles').update({name:p.name,currency:p.currency}).eq('id',user.id);if(error)throw error}};
 
 async function enter(){
  setStatus('Loading');showApp();
- try{await api.load();setStatus(demo?'Preview · sample data':(user.email||'Signed in'),demo?'#c7c7cc':'var(--ok)')}
+ try{await api.load();setStatus(user.email||'Signed in','var(--ok)')}
  catch(e){setStatus('Couldn’t load. Check your connection.','var(--red)')}
  paintMe();
  render()}
 function paintMe(){const i=((profile.name||user?.email||'?').trim().charAt(0)||'?').toUpperCase();$('meBtn').textContent=i;$('acctI').textContent=i;
- $('acctName').textContent=profile.name||'Account';$('acctEmail').textContent=demo?'Preview':(user?.email||'')}
+ $('acctName').textContent=profile.name||'Account';$('acctEmail').textContent=user?.email||''}
 const setStatus=(t,c)=>{$('status').textContent=t;$('status').style.setProperty('--dot',c||'var(--fill)')};
 
 /* ---------- auth actions ---------- */
@@ -669,8 +685,10 @@ $('vSignup').onsubmit=async e=>{e.preventDefault();const err=$('suErr');err.text
  const name=$('suName').value.trim(),email=$('suEmail').value.trim().toLowerCase(),pass=$('suPass').value,cur=$('suCur').value;
  if(!emailOk(email))return err.textContent='Enter a valid email.';
  if(!pwOk(pass))return err.textContent='Password needs all three rules.';
- if(!sb)return err.textContent='Accounts aren’t connected yet.';
  busy($('suBtn'),true,'Creating…');
+ if(local){try{user=await localSignUp(name,email,pass,cur);$('suPass').value='';lSession.set(email,true);enter()}
+  catch(x){err.textContent=x.message||'Couldn’t create the account. Try again.'}
+  finally{busy($('suBtn'),false,'Create account')}return}
  try{const {data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name,currency:cur},emailRedirectTo:location.origin+location.pathname}});
   if(error)throw error;
   $('suPass').value='';
@@ -680,15 +698,17 @@ $('vSignup').onsubmit=async e=>{e.preventDefault();const err=$('suErr');err.text
 $('vLogin').onsubmit=async e=>{e.preventDefault();const err=$('liErr');err.textContent='';
  const email=$('liEmail').value.trim().toLowerCase(),pass=$('liPass').value;
  if(!emailOk(email)||!pass)return err.textContent='Enter your email and password.';
- if(!sb)return err.textContent='Accounts aren’t connected yet.';
  ls.set(REM,$('liRemember').checked);
  busy($('liBtn'),true,'Logging in…');
+ if(local){try{user=await localSignIn(email,pass);$('liPass').value='';lSession.set(email,$('liRemember').checked);enter()}
+  catch(x){err.textContent=x.message||'Email or password is incorrect.'}
+  finally{busy($('liBtn'),false,'Log in')}return}
  try{const {data,error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error;$('liPass').value='';user=data.user;enter()}
  catch(x){err.textContent=friendly(x)||'Email or password is incorrect.'}
  finally{busy($('liBtn'),false,'Log in')}};
 $('vForgot').onsubmit=async e=>{e.preventDefault();const err=$('fpErr');err.textContent='';
  const email=$('fpEmail').value.trim().toLowerCase();if(!emailOk(email))return err.textContent='Enter a valid email.';
- if(!sb)return err.textContent='Accounts aren’t connected yet.';
+ if(local)return err.textContent='Email reset links aren’t switched on yet. Email the developer (bottom right) for help.';
  busy($('fpBtn'),true,'Sending…');
  try{await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname})}catch(x){}
  // Same answer whether or not the email has an account, so accounts can't be guessed.
@@ -699,7 +719,6 @@ $('vReset').onsubmit=async e=>{e.preventDefault();recovering=false;const err=$('
  try{const {error}=await sb.auth.updateUser({password:pass});if(error)throw error;$('rpPass').value='';toast('Password updated');enter()}
  catch(x){err.textContent=friendly(x)||'Couldn’t save. Open the reset link again.'}
  finally{busy($('rpBtn'),false,'Save password')}};
-$('demoBtn').onclick=()=>{demo=true;user={email:'preview'};enter()};
 
 /* ---------- render ---------- */
 function drawMo(v){$('mo').innerHTML=esc(fmt(v,home()))+'<small>/mo</small>'}
@@ -825,17 +844,18 @@ async function remove(id){
 
 /* ---------- account sheet ---------- */
 $('acctBtn').onclick=()=>$('meBtn').onclick();
-$('meBtn').onclick=()=>{$('acName').value=profile.name||'';$('acEmail').textContent=demo?'Preview':(user?.email||'');$('acCur').value=home();$('view').value=view;$('acSheet').scrollTop=0;$('acScrim').classList.add('on')};
+$('meBtn').onclick=()=>{$('acName').value=profile.name||'';$('acEmail').textContent=user?.email||'';$('acCur').value=home();$('view').value=view;$('acSheet').scrollTop=0;$('acScrim').classList.add('on')};
 $('acClose').onclick=()=>close('acScrim');
 $('acSheet').onsubmit=async e=>{e.preventDefault();const next={name:$('acName').value.trim().slice(0,60),currency:safeCur($('acCur').value)};
  const before=profile;profile=next;view=$('view').value;ls.set('subs.view',view);close('acScrim');render();
  paintMe();
  try{await api.saveProfile(next)}catch(x){profile=before;render();toast('Couldn’t save. Try again.')}};
-$('acReset').onclick=async()=>{if(demo||!user?.email)return toast('Not available in preview');
+$('acReset').onclick=async()=>{if(local||!user?.email)return toast('Email reset links aren’t switched on yet');
  try{await sb.auth.resetPasswordForEmail(user.email,{redirectTo:location.origin+location.pathname});toast('Reset link sent to your email')}catch(x){toast('Couldn’t send. Try again.')}};
 $('acOut').onclick=async()=>{close('acScrim');
- if(sb&&!demo)try{await sb.auth.signOut()}catch(x){}
- catFilter='';closeCats(true);demo=false;user=null;items=[];profile={name:'',currency:'GBP'};shownMo=0;go('vSignup')};
+ if(sb)try{await sb.auth.signOut()}catch(x){}
+ if(local)lSession.clear();
+ catFilter='';closeCats(true);user=null;items=[];profile={name:'',currency:'GBP'};shownMo=0;go('vLogin')};
 let wipeArmed=0;
 $('acWipe').onclick=async()=>{
  if(Date.now()-wipeArmed>4000){wipeArmed=Date.now();$('acWipe').textContent='Tap again to delete all';setTimeout(()=>{$('acWipe').textContent='Delete all my subscriptions'},4000);return}
@@ -881,14 +901,22 @@ document.addEventListener('keydown',e=>{
 /* ---------- start ---------- */
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 (async()=>{
+ if(!configured){
+  // Old builds opened a sample account automatically: clear what it left behind.
+  try{localStorage.removeItem('subs.demo.items');localStorage.removeItem('subs.demo.profile')}catch(e){}
+  $('setupNote').hidden=false;
+  const email=lSession.get(),u=email&&lUsers()[email];
+  if(u&&window.crypto?.subtle){user={email,id:u.id};enter()}
+  else{lSession.clear();go(Object.keys(lUsers()).length?'vLogin':'vSignup');
+   if(!window.crypto?.subtle){$('setupNote').textContent='Open Subtotal over https to create an account.'}}
+  return}
  go('vSignup');
- if(!configured){demo=true;user={email:'preview'};enter();return}
  try{
   await loadScript('vendor/supabase-2.45.4.js');
   sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:authStore,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   sb.auth.onAuthStateChange((ev,session)=>{
    if(ev==='PASSWORD_RECOVERY'){recovering=true;go('vReset');return}
-   if(ev==='SIGNED_OUT'&&!demo){user=null;items=[];go('vSignup')}
+   if(ev==='SIGNED_OUT'){user=null;items=[];go('vSignup')}
   });
   const {data}=await sb.auth.getSession();
   if(recovering||location.hash.includes('type=recovery')){recovering=true;go('vReset')}
