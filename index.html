@@ -353,6 +353,63 @@
         flex: none;
         transition: transform 420ms cubic-bezier(0.32, 0.72, 0, 1);
       }
+      /* work-in-progress projects: a badge on the picture and a "Coming soon" label instead of a button */
+      .wip-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.82);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.9);
+        box-shadow: 0 6px 14px rgba(20, 40, 90, 0.16);
+        color: #b45309;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .wip-badge::before {
+        content: "";
+        display: inline-block;
+        width: 7px;
+        height: 7px;
+        margin-right: 7px;
+        border-radius: 50%;
+        background: #f59e0b;
+        vertical-align: 1px;
+      }
+      .project-soon {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 10px 20px 10px 18px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55);
+        border: 1.5px dashed rgba(29, 79, 216, 0.4);
+        color: #1d4fd8;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: default;
+        user-select: none;
+      }
+      /* not clickable yet, so no lift or press effect */
+      .project-card.is-wip .project-thumb:hover,
+      .project-card.is-wip .project-thumb:active {
+        transform: none;
+        box-shadow: 0 10px 22px rgba(20, 40, 90, 0.16);
+      }
+      .project-soon svg {
+        width: 16px;
+        height: 16px;
+        flex: none;
+      }
       .project-thumb:focus-visible,
       .card-body a.project-link:focus-visible {
         outline: 3px solid rgba(60, 120, 220, 0.55);
@@ -813,6 +870,19 @@
                     Visit Subtotal
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </a>
+                </div>
+                <!-- Bonk! is still being built: preview only, nothing links to it yet -->
+                <div class="project-card is-wip">
+                  <div class="project-thumb">
+                    <img src="bonk-preview.jpg" alt="Preview of the Bonk! start page" width="1120" height="700" decoding="async" />
+                    <span class="wip-badge">Work in progress</span>
+                  </div>
+                  <div class="project-title"><span class="qual-pill"><span>Bonk!</span></span></div>
+                  <p class="project-desc">A playful place to share your ideas with pictures, browse what others are dreaming up, and find people to build with.</p>
+                  <span class="project-soon">
+                    <svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.8V8l2.2 1.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    Coming soon
+                  </span>
                 </div>
               </div>
             </div>
