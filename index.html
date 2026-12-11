@@ -826,6 +826,48 @@
           will-change: auto;
         }
       }
+      /* ---------- Fits every screen: a safety net for anything added later ----------
+         New pictures, videos, embeds, tables, buttons or long links inside a card
+         shrink to the card's width instead of spilling off small screens. */
+      .card-body > *,
+      .projects > *,
+      .project-card > * {
+        min-width: 0;
+        max-width: 100%;
+      }
+      .card-body img,
+      .card-body video,
+      .card-body svg:not(.project-link svg):not(.project-soon svg) {
+        max-width: 100%;
+        height: auto;
+      }
+      .card-body iframe {
+        width: 100%;
+        max-width: 100%;
+        border: 0;
+      }
+      .card-body table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-wrap: normal;
+      }
+      .card-body th,
+      .card-body td {
+        white-space: nowrap;
+      }
+      .card-body pre {
+        max-width: 100%;
+        overflow-x: auto;
+        white-space: pre-wrap;
+      }
+      /* long button labels wrap onto a second line rather than running off the card */
+      .card-body a.project-link,
+      .project-soon {
+        max-width: 100%;
+        white-space: normal;
+        text-align: left;
+      }
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -861,12 +903,12 @@
                   </a>
                 </div>
                 <div class="project-card">
-                  <a class="project-thumb" href="https://subtotal.work/" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
+                  <a class="project-thumb" href="https://subtotal.work/#login" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true">
                     <img src="subtotal-preview.jpg" alt="" width="1120" height="700" decoding="async" />
                   </a>
                   <div class="project-title"><span class="qual-pill"><span>Subtotal</span></span></div>
                   <p class="project-desc">A minimal subscription tracker: every subscription in one place, with monthly and yearly totals.</p>
-                  <a class="project-link" href="https://subtotal.work/" target="_blank" rel="noopener noreferrer">
+                  <a class="project-link" href="https://subtotal.work/#login" target="_blank" rel="noopener noreferrer">
                     Visit Subtotal
                     <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
                   </a>
