@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Joshua's 2026 wrapped</title>
+<meta name="description" content="Joshua Dsouza's 2026 year in review: four websites built and put online, a guessing game, the tools behind them and a few uni projects.">
+<link rel="canonical" href="https://joshua-dsouza.com/2026/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Joshua's 2026, wrapped">
+<meta property="og:description" content="Four websites built and put online, two domains and a year at Anglia Ruskin. Tap the cards to guess my year in numbers.">
+<meta property="og:url" content="https://joshua-dsouza.com/2026/">
+<meta property="og:image" content="https://joshua-dsouza.com/2026/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#1f3cff">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="icon" href="/icons/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--blue:#1f3cff;--sun:#ffd23f;--red:#ff5a3c;--pink:#ffb8d6;--mist:#e6ebf1;--ink:#121212;--paper:#fffdf7}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--blue);color:var(--ink);font:17px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-weight:900;line-height:1.05;margin:0}
+h2{font-size:clamp(34px,5.4vw,56px);letter-spacing:-.01em}
+a{color:inherit}
+p{margin:0}
+.band{padding-block:clamp(48px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:60ch}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--blue);color:#fff;padding:12px max(5vw,16px);display:flex;gap:16px;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff26}
+nav .home{text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav b{font-family:Archivo,sans-serif;font-weight:900;font-size:18px;white-space:nowrap}
+nav .links{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+nav .links a{flex:none;text-decoration:none;font-size:15px;font-weight:600;padding:10px 12px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav .links a:hover{background:#ffffff1f}
+@media(max-width:640px){nav .links{display:none}}
+.hero{background:var(--blue);color:#fff;padding-top:clamp(32px,5vw,72px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(52px,8.4vw,112px);letter-spacing:-.02em}
+.hero h1 span{display:block;color:var(--sun)}
+.hero .lede{margin-top:22px;color:#fff}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.hero .tags span{background:#ffffff1f;border:1px solid #ffffff40;border-radius:999px;padding:6px 14px;font-size:15px;font-weight:500}
+.hero .cta{display:inline-flex;align-items:center;gap:10px;margin-top:30px;background:var(--sun);color:var(--ink);font-weight:700;text-decoration:none;padding:14px 22px;border-radius:999px;min-height:48px}
+.hero svg{width:100%;height:auto;display:block}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{max-width:520px;margin-inline:auto}}
+</style>
+<nav aria-label="Sections">
+  <a class="home" href="/"><b>2026 wrapped</b></a>
+  <div class="links">
+    <a href="#guess">Guess my year</a><a href="#builds">The builds</a><a href="#stack">Top stack</a><a href="#uni">Uni</a>
+  </div>
+</nav>
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Joshua's 2026, <span>wrapped.</span></h1>
+      <p class="lede">I'm a student at Anglia Ruskin University in Cambridge. This year I also built four websites of my own and put every one of them online. Here's how it went.</p>
+      <div class="tags"><span>Student, ARU Cambridge</span><span>4 sites live</span><span>2 domains</span></div>
+      <a class="cta" href="#guess">Start with a guessing game <span aria-hidden="true">↓</span></a>
+    </div>
+    <svg viewBox="0 0 540 440" role="img" aria-label="Illustration of the year's builds: a dark portfolio window with glowing neuron lines, a RoleFit CV window with a tick, a phone showing Subtotal's ring logo, and a yellow BONK! speech bubble">
+      <defs>
+        <linearGradient id="night" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e1650"/><stop offset="1" stop-color="#1a2a9e"/></linearGradient>
+        <linearGradient id="screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fb"/><stop offset="1" stop-color="#dde4ee"/></linearGradient>
+      </defs>
+      <!-- portfolio window -->
+      <g transform="rotate(-7 220 150)">
+        <rect x="46" y="58" width="330" height="222" rx="16" fill="#0a1243" opacity=".35"/>
+        <rect x="30" y="40" width="330" height="222" rx="16" fill="#fff"/>
+        <rect x="30" y="40" width="330" height="30" rx="16" fill="#e9edff"/><rect x="30" y="56" width="330" height="14" fill="#e9edff"/>
+        <circle cx="50" cy="55" r="5" fill="#ff5a3c"/><circle cx="66" cy="55" r="5" fill="#ffd23f"/><circle cx="82" cy="55" r="5" fill="#8fd18a"/>
+        <rect x="104" y="49" width="150" height="12" rx="6" fill="#fff"/>
+        <rect x="38" y="76" width="314" height="178" rx="8" fill="url(#night)"/>
+        <g fill="none" stroke="#8fa8ff" stroke-width="1.6" stroke-linecap="round" opacity=".9">
+          <path d="M50 230 C90 190 110 200 140 160 S190 120 230 128 S300 100 340 90"/>
+          <path d="M60 110 C100 130 120 110 160 140 S220 200 260 190 S320 220 345 240"/>
+          <path d="M140 160 L150 200 M230 128 L250 96 M260 190 L290 160"/>
+        </g>
+        <g fill="#cfe0ff"><circle cx="140" cy="160" r="3.5"/><circle cx="230" cy="128" r="3.5"/><circle cx="260" cy="190" r="3.5"/><circle cx="290" cy="160" r="3"/><circle cx="250" cy="96" r="3"/></g>
+        <g fill="#ffffff" fill-opacity=".16" stroke="#ffffff" stroke-opacity=".45"><rect x="66" y="150" width="76" height="84" rx="10"/><rect x="157" y="150" width="76" height="84" rx="10"/><rect x="248" y="150" width="76" height="84" rx="10"/></g>
+        <g fill="#fff"><rect x="76" y="214" width="44" height="7" rx="3.5"/><rect x="167" y="214" width="44" height="7" rx="3.5"/><rect x="258" y="214" width="44" height="7" rx="3.5"/></g>
+      </g>
+      <!-- RoleFit window -->
+      <g transform="rotate(4 330 250)">
+        <rect x="186" y="172" width="290" height="210" rx="16" fill="#0a1243" opacity=".35"/>
+        <rect x="170" y="154" width="290" height="210" rx="16" fill="#fff"/>
+        <rect x="170" y="154" width="290" height="30" rx="16" fill="#ffe1da"/><rect x="170" y="170" width="290" height="14" fill="#ffe1da"/>
+        <circle cx="190" cy="169" r="5" fill="#ff5a3c"/><circle cx="206" cy="169" r="5" fill="#ffd23f"/><circle cx="222" cy="169" r="5" fill="#8fd18a"/>
+        <text x="246" y="174" font-family="Archivo,sans-serif" font-weight="900" font-size="13" fill="#121212">RoleFit</text>
+        <rect x="196" y="198" width="130" height="150" rx="6" fill="#fffdf7" stroke="#e3ddd2"/>
+        <rect x="210" y="212" width="60" height="9" rx="4" fill="#121212"/>
+        <g fill="#c9c3b8"><rect x="210" y="230" width="100" height="5" rx="2.5"/><rect x="210" y="242" width="88" height="5" rx="2.5"/><rect x="210" y="254" width="96" height="5" rx="2.5"/><rect x="210" y="274" width="100" height="5" rx="2.5"/><rect x="210" y="286" width="72" height="5" rx="2.5"/><rect x="210" y="298" width="92" height="5" rx="2.5"/><rect x="210" y="318" width="80" height="5" rx="2.5"/></g>
+        <circle cx="318" cy="318" r="26" fill="#ff5a3c"/>
+        <path d="M305 318 l9 9 l17 -19" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <g fill="#121212"><rect x="350" y="206" width="90" height="12" rx="6"/></g>
+        <g fill="#ffe1da"><rect x="350" y="230" width="90" height="30" rx="8"/><rect x="350" y="268" width="90" height="30" rx="8"/></g>
+        <rect x="350" y="306" width="90" height="30" rx="8" fill="#1f3cff"/>
+        <g fill="#ff5a3c"><rect x="360" y="241" width="40" height="8" rx="4"/><rect x="360" y="279" width="52" height="8" rx="4"/></g>
+        <rect x="360" y="317" width="46" height="8" rx="4" fill="#fff"/>
+      </g>
+      <!-- Subtotal phone -->
+      <g transform="rotate(-5 452 330)">
+        <rect x="408" y="228" width="122" height="214" rx="24" fill="#0a1243" opacity=".35"/>
+        <rect x="394" y="212" width="122" height="214" rx="24" fill="#121212"/>
+        <rect x="402" y="222" width="106" height="194" rx="17" fill="url(#screen)"/>
+        <rect x="436" y="228" width="38" height="8" rx="4" fill="#121212"/>
+        <g transform="translate(455 296)" fill="none" stroke-width="10" stroke-linecap="round">
+          <circle r="30" stroke="#c7d0dc"/>
+          <circle r="30" stroke="#1f3cff" stroke-dasharray="40 7.1" transform="rotate(-90)"/>
+          <path d="M-12 1 l8 8 l16 -17" stroke="#121212" stroke-width="6" stroke-linejoin="round"/>
+        </g>
+        <text x="455" y="352" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="15" fill="#121212">Subtotal</text>
+        <g fill="#c7d0dc"><rect x="414" y="366" width="82" height="16" rx="5"/><rect x="414" y="388" width="82" height="16" rx="5"/></g>
+        <g fill="#1f3cff"><rect x="420" y="371" width="30" height="6" rx="3"/><rect x="420" y="393" width="40" height="6" rx="3"/></g>
+      </g>
+      <!-- BONK! bubble -->
+      <g transform="rotate(9 450 70)">
+        <path d="M384 34 h134 a18 18 0 0 1 18 18 v46 a18 18 0 0 1 -18 18 h-74 l-26 24 l4 -24 h-38 a18 18 0 0 1 -18 -18 v-46 a18 18 0 0 1 18 -18z" fill="#0a1243" opacity=".35" transform="translate(10 12)"/>
+        <path d="M384 34 h134 a18 18 0 0 1 18 18 v46 a18 18 0 0 1 -18 18 h-74 l-26 24 l4 -24 h-38 a18 18 0 0 1 -18 -18 v-46 a18 18 0 0 1 18 -18z" fill="#ffd23f"/>
+        <text x="451" y="89" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="34" fill="#121212">BONK!</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<style>
+.guess{background:var(--sun)}
+.guess .top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.guess .top p{max-width:46ch}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:32px}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:460px){.cards{grid-template-columns:minmax(0,1fr)}}
+.card{appearance:none;border:0;padding:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;perspective:900px;min-height:230px;border-radius:22px}
+.card .in{position:relative;display:grid;height:100%;min-height:230px;transition:transform .55s cubic-bezier(.32,.72,0,1);transform-style:preserve-3d}
+.card[aria-pressed=true] .in{transform:rotateY(180deg)}
+.card .f,.card .b{grid-area:1/1;border-radius:22px;padding:22px;display:flex;flex-direction:column;justify-content:space-between;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.card .f{background:var(--ink);color:#fff}
+.card .f h3{font-size:24px}
+.card .f small{font-size:15px;color:#ffffffb3;display:flex;align-items:center;gap:8px}
+.card .f i{font-style:normal;font-family:Archivo,sans-serif;font-weight:900;font-size:64px;color:var(--sun);line-height:1}
+.card .b{transform:rotateY(180deg);background:var(--paper)}
+.card .b strong{font-family:Archivo,sans-serif;font-weight:900;font-size:96px;line-height:.9;color:var(--blue)}
+.card .b p{font-size:16px}
+.card:nth-child(2) .b strong{color:var(--red)}
+.card:nth-child(4) .b strong{color:var(--red)}
+.btn{appearance:none;border:2px solid var(--ink);background:transparent;color:var(--ink);font:600 16px Inter,sans-serif;padding:12px 20px;border-radius:999px;min-height:48px;cursor:pointer}
+.btn:hover{background:var(--ink);color:var(--sun)}
+.score{margin-top:20px;font-weight:600;min-height:1.6em}
+</style>
+<section class="guess band" id="guess">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h2>Guess my year.</h2>
+        <p class="lede" style="margin-top:14px">Make a guess for each number, then tap the card to see if you were right.</p>
+      </div>
+      <button class="btn" id="all" type="button">Reveal all</button>
+    </div>
+    <div class="cards" id="cards"></div>
+    <p class="score" id="score" aria-live="polite"></p>
+  </div>
+</section>
+
+<style>
+.builds{background:var(--paper)}
+.list{margin-top:36px;display:grid;gap:14px}
+.item{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:clamp(16px,3vw,32px);align-items:center;background:#fff;border-radius:24px;padding:18px;box-shadow:0 1px 0 #00000012}
+.item svg{width:120px;height:120px;border-radius:16px;display:block}
+.item h3{font-size:clamp(26px,3vw,34px)}
+.item .what{font-weight:600;margin-top:6px}
+.item ul{margin:10px 0 0;padding-left:20px;color:#3b3b3b}
+.item ul li+li{margin-top:2px}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;background:var(--ink);color:#fff;border-radius:999px;padding:12px 20px;min-height:48px;white-space:nowrap}
+.go:hover{background:var(--blue)}
+.wip{display:inline-block;background:var(--sun);border-radius:999px;padding:2px 10px;font-size:14px;font-weight:600;vertical-align:middle;margin-left:8px;font-family:Inter,sans-serif}
+@media(max-width:760px){.item{grid-template-columns:64px minmax(0,1fr);align-items:start;gap:14px 16px}.item svg{width:64px;height:64px;border-radius:12px}.item h3{font-size:24px}.item .go{grid-column:1/-1;justify-self:start}}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,6.5em) minmax(0,1fr) 3.2em;font-size:15px}}
+</style>
+<section class="builds band" id="builds">
+  <div class="wrap">
+    <h2>Four builds, all live.</h2>
+    <p class="lede" style="margin-top:14px">A CV service, a portfolio, a subscription tracker and an idea-sharing app, each on the open web with its own address.</p>
+    <div class="list" id="list"></div>
+  </div>
+</section>
+
+<style>
+.stack{background:var(--red);color:var(--ink)}
+.stack .grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,5vw,72px);align-items:start;margin-top:8px}
+@media(max-width:860px){.stack .grid{grid-template-columns:minmax(0,1fr)}}
+.stack .big{font-family:Archivo,sans-serif;font-weight:900;font-size:clamp(40px,6vw,72px);line-height:1;color:#fff;margin-top:18px}
+.stack .big small{display:block;font-size:.42em;color:var(--ink);margin-bottom:10px;font-weight:800}
+.bars{display:grid;gap:12px}
+.bar{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.4em;gap:12px;align-items:center;font-weight:600}
+.bar .t{background:#ffffff4d;border-radius:999px;height:30px;overflow:hidden}
+.bar .t span{display:block;height:100%;background:var(--ink);border-radius:999px}
+.bar:nth-child(-n+2) .t span{background:#fff}
+.bar em{font-style:normal;text-align:right}
+.note{font-size:15px;margin-top:14px}
+</style>
+<section class="stack band" id="stack">
+  <div class="wrap grid">
+    <div>
+      <h2>Top stack.</h2>
+      <p class="big"><small>Most-used tool of 2026</small>GitHub Pages</p>
+      <p class="lede" style="margin-top:18px">It hosts every one of the four sites. Cloudflare comes second, because it's where I bought both of my domains and pointed them at GitHub.</p>
+    </div>
+    <div>
+      <div class="bars" id="bars" role="list" aria-label="How many of the four builds use each tool"></div>
+      <p class="note">Bars show how many of the four builds use each tool.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.uni{background:var(--pink)}
+.uni .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:32px}
+@media(max-width:900px){.uni .cols{grid-template-columns:minmax(0,1fr)}}
+.uni article{background:var(--paper);border-radius:24px;padding:24px;display:flex;flex-direction:column;gap:10px}
+.uni article h3{font-size:26px}
+.uni .num{font-family:Archivo,sans-serif;font-weight:900;font-size:56px;line-height:1;color:var(--blue)}
+</style>
+<section class="uni band" id="uni">
+  <div class="wrap">
+    <h2>Meanwhile, at uni.</h2>
+    <p class="lede" style="margin-top:14px">Building sites happened around my course at Anglia Ruskin University, Cambridge, not instead of it.</p>
+    <div class="cols">
+      <article>
+        <span class="num">15 min</span>
+        <h3>A business plan for a real organisation</h3>
+        <p>My Live Brief project was a business plan for CALF-Events CIC, set out as a poster for the partner firm, with a 10-minute recorded pitch and a 5-minute live presentation to someone from the company.</p>
+      </article>
+      <article>
+        <span class="num">1 video</span>
+        <h3>Sustainability, on camera</h3>
+        <p>For my Sustainability and Responsible Business module I worked on a recorded, interview-style video presentation with slides.</p>
+      </article>
+      <article>
+        <span class="num">1 profile</span>
+        <h3>A new look on GitHub</h3>
+        <p>I also gave my GitHub profile a theme of its own, and it went live in December.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+.end{background:var(--blue);color:#fff;text-align:center}
+.end h2{font-size:clamp(44px,8vw,104px);color:#fff}
+.end h2 span{color:var(--sun)}
+.end .lede{margin:20px auto 0}
+.end .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:32px}
+.end .row a{background:#fff;color:var(--ink);text-decoration:none;font-weight:700;border-radius:999px;padding:12px 22px;min-height:48px;display:inline-flex;align-items:center}
+.end .row a:first-child{background:var(--sun)}
+.end .row a:hover{background:var(--pink)}
+footer{background:var(--ink);color:#ffffffb3;font-size:14px;text-align:center;padding:22px 16px}
+</style>
+<section class="end band">
+  <div class="wrap">
+    <h2>That was <span>2026.</span></h2>
+    <p class="lede">Four sites, two domains, one degree in progress. BONK! is still growing, so come back and share an idea there.</p>
+    <div class="row">
+      <a href="https://joshua-dsouza.com">Visit joshua-dsouza.com</a>
+      <a href="https://www.linkedin.com/in/joshua-d-souza-897a4a398/">Connect on LinkedIn</a>
+    </div>
+  </div>
+</section>
+<footer>Made by Joshua Savio Dsouza with Claude, for the Handshake 2026 Year in Review.</footer>
+
+<script>
+{
+  const Q=[
+    {q:'Websites I built and put online',a:'4',p:'A portfolio, a CV service, a subscription tracker and an idea-sharing app.'},
+    {q:'Domains I bought',a:'2',p:'joshua-dsouza.com and subtotal.work, both through Cloudflare.'},
+    {q:'Minutes of pitch time in one uni project',a:'15',p:'A 10-minute recorded pitch and a 5-minute live one, for my Live Brief with CALF-Events.'},
+    {q:'Currencies RoleFit takes payment in',a:'3',p:'Pounds, rupees and dollars, all through Stripe.'}
+  ];
+  const cards=document.getElementById('cards'),score=document.getElementById('score'),all=document.getElementById('all');
+  cards.innerHTML=Q.map((c,i)=>`<button class="card" type="button" id="card-${i}" aria-pressed="false"><span class="in"><span class="f"><i>?</i><span><h3>${c.q}</h3><small>Tap to reveal <span aria-hidden="true">→</span></small></span></span><span class="b"><strong>${c.a}</strong><p>${c.p}</p></span></span></button>`).join('');
+  const btns=[...cards.querySelectorAll('.card')];
+  const update=()=>{const n=btns.filter(b=>b.getAttribute('aria-pressed')==='true').length;score.textContent=n===0?'':n<btns.length?`${n} of ${btns.length} revealed.`:'All four revealed. Now scroll on for the story behind them.';all.textContent=n===btns.length?'Hide all':'Reveal all'};
+  btns.forEach(b=>b.addEventListener('click',()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');update()}));
+  all.addEventListener('click',()=>{const open=btns.some(b=>b.getAttribute('aria-pressed')!=='true');btns.forEach(b=>b.setAttribute('aria-pressed',open?'true':'false'));update()});
+
+  const art={
+    rolefit:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#ff5a3c"/><rect x="30" y="22" width="52" height="72" rx="5" fill="#fffdf7"/><rect x="38" y="32" width="26" height="6" rx="3" fill="#121212"/><g fill="#e3c7bf"><rect x="38" y="46" width="36" height="4" rx="2"/><rect x="38" y="56" width="30" height="4" rx="2"/><rect x="38" y="66" width="34" height="4" rx="2"/></g><circle cx="80" cy="84" r="17" fill="#121212"/><path d="M72 84 l6 6 l11 -12" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    site:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#1f3cff"/><g fill="none" stroke="#bcd0ff" stroke-width="2" stroke-linecap="round"><path d="M8 90 C30 70 40 76 56 56 S84 36 112 30"/><path d="M10 34 C30 44 44 40 60 62 S90 90 112 94"/><path d="M56 56 L62 80 M84 42 L92 60"/></g><g fill="#fff"><circle cx="56" cy="56" r="4"/><circle cx="84" cy="42" r="3.5"/><circle cx="62" cy="80" r="3.5"/><circle cx="92" cy="60" r="3"/></g><rect x="24" y="64" width="30" height="34" rx="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".6"/><rect x="66" y="64" width="30" height="34" rx="6" fill="#fff" fill-opacity=".2" stroke="#fff" stroke-opacity=".6"/></svg>`,
+    subtotal:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#e6ebf1"/><g transform="translate(60 60)" fill="none" stroke-width="12" stroke-linecap="round"><circle r="32" stroke="#c7d0dc"/><circle r="32" stroke="#1f3cff" stroke-dasharray="42 8.3" transform="rotate(-90)"/><path d="M-13 1 l9 9 l17 -19" stroke="#121212" stroke-width="7" stroke-linejoin="round"/></g></svg>`,
+    bonk:`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#ffd23f"/><path d="M18 30 h84 a10 10 0 0 1 10 10 v34 a10 10 0 0 1 -10 10 h-46 l-18 16 l3 -16 h-23 a10 10 0 0 1 -10 -10 v-34 a10 10 0 0 1 10 -10z" fill="#121212"/><text x="60" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="24" fill="#ffd23f">BONK!</text></svg>`
+  };
+  const B=[
+    {k:'rolefit',n:'RoleFit',w:'A CV service that helps students beat ATS filters and land interviews.',l:['ATS-friendly CVs, cover letters and LinkedIn rewrites for students and early-career job seekers','Three packages, Starter, Professional and Premium, paid through Stripe in GBP, INR or USD','Customers send their details by email or WhatsApp, whichever they prefer'],u:'https://charmingdeath.github.io/Rolefit-Website/',c:'Visit RoleFit'},
+    {k:'site',n:'joshua-dsouza.com',w:'My own corner of the internet, on a domain I bought in December.',l:['A neuron-line animation behind three frosted-glass cards, Projects, Qualifications and Contact','Built to feel smooth on phones as well as laptops','Now linked from my LinkedIn as my portfolio'],u:'https://joshua-dsouza.com',c:'Visit my site'},
+    {k:'subtotal',n:'Subtotal',w:'A tracker for every subscription in one place, with monthly and yearly totals.',l:['Lives at its own domain, subtotal.work','I designed the renewal-ring logo myself in Figma','Real accounts through Supabase, with sign-up emails sent from subtotal.work'],u:'https://subtotal.work',c:'Visit Subtotal'},
+    {k:'bonk',n:'BONK!',w:'Share your ideas and find people building cool things.',l:['Post an idea, get feedback and comment on other people’s ideas','Lives at bonk.joshua-dsouza.com','Still in progress as the year ends'],u:'https://bonk.joshua-dsouza.com',c:'Visit BONK!',wip:true}
+  ];
+  document.getElementById('list').innerHTML=B.map(b=>`<article class="item">${art[b.k]}<div><h3>${b.n}${b.wip?'<span class="wip">In progress</span>':''}</h3><p class="what">${b.w}</p><ul>${b.l.map(x=>`<li>${x}</li>`).join('')}</ul></div><a class="go" href="${b.u}">${b.c} <span aria-hidden="true">↗</span></a></article>`).join('');
+
+  const T=[['GitHub Pages',4],['Cloudflare',3],['Figma',1],['Stripe',1],['Supabase',1],['Resend',1]];
+  document.getElementById('bars').innerHTML=T.map(([n,v])=>`<div class="bar" role="listitem"><span>${n}</span><span class="t"><span style="width:${v/4*100}%"></span></span><em>${v} of 4</em></div>`).join('');
+}
+</script>
+</body>
+</html>
